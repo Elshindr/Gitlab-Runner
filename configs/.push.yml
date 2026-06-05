@@ -1,0 +1,47 @@
+push_transform:
+  stage: push
+  tags:
+    - shell
+  before_script:
+    - rm -f $PWD/data/load/results.csv || true
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
+    - docker push $CI_REGISTRY_IMAGE/order-transform:$CI_COMMIT_SHORT_SHA
+  rules:
+    - if: $CI_COMMIT_BRANCH =~ /^docker_.*$/
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+
+push_load:
+  stage: push
+  tags:
+    - shell
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
+    - docker push $CI_REGISTRY_IMAGE/order-load:$CI_COMMIT_SHORT_SHA
+  rules:
+    - if: $CI_COMMIT_BRANCH =~ /^docker_.*$/
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+
+
+push_transform_tag:
+  stage: push
+  tags:
+    - shell
+  script:
+    - docker tag $CI_REGISTRY_IMAGE/order-transform:$CI_COMMIT_SHORT_SHA $CI_REGISTRY_IMAGE/order-transform:$CI_COMMIT_TAG
+    - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
+    - docker push $CI_REGISTRY_IMAGE/order-transform:$CI_COMMIT_TAG
+  rules:
+    - if: $CI_COMMIT_TAG
+
+
+push_load_tag:
+  stage: push
+  tags:
+    - shell
+  script:
+    - docker tag $CI_REGISTRY_IMAGE/order-load:$CI_COMMIT_SHORT_SHA $CI_REGISTRY_IMAGE/order-load:$CI_COMMIT_TAG
+    - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
+    - docker push $CI_REGISTRY_IMAGE/order-load:$CI_COMMIT_TAG
+  rules:
+    - if: $CI_COMMIT_TAG

@@ -1,0 +1,32 @@
+run_transform:
+  stage: run
+  tags:
+    - shell
+  artifacts:
+    paths:
+      - $PWD/$DATA_DIR/to_ingest/silver/*
+  script:
+    - docker run -v $PWD/$DATA_DIR:/data -e DATA_DIR=/data $CI_REGISTRY_IMAGE/order-transform:$CI_COMMIT_SHORT_SHA python3 main.py
+  rules:
+    - if: $CI_COMMIT_BRANCH =~ /^docker_.*$/
+      allow_failure: true
+    - if: $CI_COMMIT_TAG
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+
+
+run_load:
+  stage: run
+  tags:
+    - shell
+  needs: ['run_transform']
+  artifacts:
+    paths:
+      - $PWD/$LOAD_DIR/results.csv
+  script:
+    - mkdir -p $PWD/$LOAD_DIR
+    - docker run -e DATA_DIR=/data -e LOAD_DIR=/data/load -e POSTGRES_SERVICE_HOST=10.152.183.29 -e DATABASE=$DATABASE -e DATABASE_USER=$DATABASE_USER -v $PWD/$DATA_DIR:/data $CI_REGISTRY_IMAGE/order-load:$CI_COMMIT_SHORT_SHA sh -c "mkdir -p /data/load && python3 main.py"
+  rules:
+    - if: $CI_COMMIT_BRANCH =~ /^docker_.*$/
+      allow_failure: true
+    - if: $CI_COMMIT_TAG
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'

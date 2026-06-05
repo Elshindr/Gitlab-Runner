@@ -1,0 +1,17 @@
+exec_transform:
+  extends: .config
+  stage: transform
+  tags:
+    - kubernetes
+  artifacts:
+    paths:
+      - $DATA_DIR/to_ingest/silver/*
+  script:
+    - echo "Installing python dependencies"
+    - pip install -r exec/transform/requirements.txt
+    - echo "Executing python script"
+    - python3 exec/transform/main.py
+  rules:
+    - if: $CI_COMMIT_BRANCH =~ /^transform_.*$/
+    - if: $CI_COMMIT_BRANCH =~ /^load_.*$/
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'

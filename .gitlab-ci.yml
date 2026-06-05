@@ -1,0 +1,22 @@
+include: 'configs/*.yml'
+
+variables:
+  DATA_DIR: "./data"
+  DATABASE_USER: "postgres"
+  DATABASE: "test"
+  LOAD_DIR: "./exec/load"
+
+image: python:3.8-slim
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_PIPELINE_SOURCE == 'push'
+
+stages:
+  - build
+  - transform
+  - load
+  - test
+  - run
+  - push

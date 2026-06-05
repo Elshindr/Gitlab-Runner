@@ -1,0 +1,36 @@
+test_transform:
+  extends: .config
+  stage: test
+  tags:
+    - kubernetes
+  script:
+    - echo "Installing python dependencies"
+    - pip install -r test/transform/requirements.txt
+    - echo "Executing tests"
+    - python3 -m pytest test/transform
+  rules:
+    - if: $CI_COMMIT_BRANCH =~ /^transform_.*$/
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+
+test_load:
+  extends: .config
+  stage: test
+  tags:
+    - kubernetes
+  cache:
+    key: load
+    paths:
+      - /root/.cache/apt
+      - /root/.cache/pip
+  script:
+    - echo "Downloading packages to build Psycopg2"
+    - bash cache/download_apt_packages.sh
+    - echo "Installing packages to build Psycopg2"
+    - dpkg -i /var/cache/apt/archives/*.deb
+    - echo "Installing python dependencies"
+    - pip install -r test/load/requirements.txt
+    - echo "Executing tests"
+    - python3 -m pytest test/load
+  rules:
+    - if: $CI_COMMIT_BRANCH =~ /^load_.*$/
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'

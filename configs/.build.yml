@@ -1,0 +1,24 @@
+build_transform:
+  stage: build
+  tags:
+    - shell
+  script:
+    - docker build -t order-transform ./exec/transform/
+    - docker tag order-transform $CI_REGISTRY_IMAGE/order-transform:$CI_COMMIT_SHORT_SHA
+  rules:
+    - if: $CI_COMMIT_BRANCH =~ /^docker_.*$/
+    - if: $CI_COMMIT_TAG
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+
+    
+build_load:
+  stage: build
+  tags:
+    - shell
+  script:
+    - docker build -t order-load ./exec/load/
+    - docker tag order-load $CI_REGISTRY_IMAGE/order-load:$CI_COMMIT_SHORT_SHA
+  rules:
+    - if: $CI_COMMIT_BRANCH =~ /^docker_.*$/
+    - if: $CI_COMMIT_TAG
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'

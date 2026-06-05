@@ -1,0 +1,6 @@
+.config:
+  before_script:
+    - export DATA_DIR=$DATA_DIR
+    - export DATABASE_USER=$DATABASE_USER
+    - export DATABASE=$DATABASE
+    - export LOAD_DIR=$LOAD_DIR
